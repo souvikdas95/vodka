@@ -221,6 +221,9 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_COALESCE_LIST_BARRIERS",
     "LARP_COALESCE_MIXED_BARRIERS",
     "LARP_STRIPED_SWEEP",
+    "LARP_VRAM_TARGET_MB",
+    "LARP_VRAM_MARGIN_MB",
+    "LARP_VRAM_COPY_PERCENT",
     "LARP_VIEW_STRIPES",
     "LARP_UPLOAD_TAILS",
     "LARP_SHED_DXIL",
@@ -969,10 +972,13 @@ mod tests {
     }
 
     #[test]
-    fn startup_monitor_reuses_the_shader_prep_manifest() {
+    fn startup_monitor_and_vram_controls_reuse_the_shader_prep_manifest() {
         let prep = parts();
         let bytes = encode(&prep.identity(), vec![(name(1), name(2))]);
         for (key, value) in [
+            ("LARP_VRAM_TARGET_MB", "15360"),
+            ("LARP_VRAM_MARGIN_MB", "0"),
+            ("LARP_VRAM_COPY_PERCENT", "95"),
             ("LARP_STARTUP_MONITOR", "rect:0,0,2560,1600"),
             ("LARP_STARTUP_MONITOR", "rect:-3840,0,3840,2160"),
             ("larp_startup_monitor", "rect:2560,0,3840,2160"),

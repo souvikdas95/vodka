@@ -502,6 +502,13 @@ pub(super) fn build(
 mod sdl_switch_tests {
     use super::*;
 
+    #[test]
+    fn vram_experiments_are_inherited_from_the_launching_shell() {
+        for key in ["LARP_VRAM_TARGET_MB", "LARP_VRAM_MARGIN_MB", "LARP_VRAM_COPY_PERCENT"] {
+            assert!(!is_managed_larp_env(key), "{key} must reach the game when set by hand");
+        }
+    }
+
     /// `LARP_SDL=0` rules SDL out of a pad crash from the user's own
     /// environment: no input mode sets or removes it, and the launcher does
     /// not clear it as one of its own.

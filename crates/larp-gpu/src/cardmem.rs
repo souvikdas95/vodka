@@ -48,6 +48,7 @@ use std::time::{Duration, Instant};
 
 use crate::hostmem::Pool;
 
+mod experiment;
 pub(crate) mod placeline;
 
 /// What may be done with a pool's memory when the use nears the target
@@ -119,11 +120,11 @@ pub(crate) struct Figures {
 }
 
 impl Figures {
-    /// What the layer aims to stay under: the budget less a thirty-second
+    /// By default aim for the budget less a thirty-second
     /// of it, at least [`MARGIN_LEAST`].
     /// (LarpCity PR #5691.)
     pub(crate) fn target(&self) -> u64 {
-        self.budget.saturating_sub((self.budget / 32).max(MARGIN_LEAST))
+        experiment::POLICY.target(self.budget, (self.budget / 32).max(MARGIN_LEAST))
     }
 
     /// Respect a lower launch budget. A zero DXGI budget gives no usable limit.
@@ -708,7 +709,8 @@ impl Look {
                 .map(|mib| mib.saturating_mul(1 << 20))
         });
         let upscaler = upscaler_on() || (*RESERVE != Some(0) && crate::xefg::presents());
-        let cap = copy_placement_cap(f.budget, upscaler, *RESERVE);
+        let stock = copy_placement_cap(f.budget, upscaler, *RESERVE);
+        let cap = experiment::POLICY.copy_cap(f.budget, stock);
         let slabs = crate::ownedslab::reserved().saturating_sub(self.slabs);
         cap.saturating_sub(f.used).saturating_sub(self.placed).saturating_sub(slabs)
     }
